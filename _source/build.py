@@ -28,6 +28,7 @@ sys.path.insert(0, str(SRC))
 from content import site  # noqa: E402
 from content import home as home_content  # noqa: E402
 from content import vending, packaging, recycling, car_wash, catalog, car_wash_catalog  # noqa: E402
+from content.gallery import GALLERY  # noqa: E402
 
 MODEL_SECTIONS = [(c, models) for c, models in ((vending.CATEGORY, catalog.MODELS), (car_wash.CATEGORY, car_wash_catalog.MODELS))
                   if c["slug"] in site.CATEGORY_ORDER]  # hidden categories build no model pages
@@ -807,6 +808,7 @@ def build_group(owner, g):
     low = group_from_price(g)
     ask = f"مرحبًا IGA Lines، أرغب بعرض سعر عن {g['name']}."
     cards = "".join(model_card(m) for m in models)
+    photos = GALLERY.get(g["id"], [])
     feats = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in g.get("features") or [])
     facts = (f'<li><strong>{len(models)}</strong><span>{"موديل" if len(models) == 1 else "موديلات"}</span></li>'
              + (f'<li><strong>{fmt_price(low)}</strong><span>ر.س يبدأ من</span></li>' if low else '<li><strong>عند الطلب</strong><span>السعر</span></li>')
@@ -818,6 +820,17 @@ def build_group(owner, g):
                  + (f'<aside class="group-note"><p><strong>فكرة للتشغيل:</strong> {md(g["opportunity"])}</p>' if g.get("opportunity") else '<aside class="group-note">')
                  + f'<p><strong>قبل الاختيار:</strong> {md(g["check"])}</p></aside></div></section>')
     others = group_tiles(owner["products"], current=g)
+    gallery_html = ""
+    if photos:
+        figs = "".join(
+            f'<li><a class="gal-item" href="{img_url(stem, "photo")}" data-gal data-caption="{e(code + " — " + cap)}">'
+            f'{picture(stem, "photo", g["short"] + " " + code + " — " + cap, "(min-width: 1000px) 280px, (min-width: 600px) 30vw, 45vw")}'
+            f'<span class="gal-cap"><bdi dir="ltr">{e(code)}</bdi> {e(cap)}</span></a></li>'
+            for stem, code, cap in photos)
+        gallery_html = (f'<section class="band band-steel" id="gallery" aria-labelledby="gallery-title"><div class="wrap">'
+                        f'<div class="browse-head"><h2 id="gallery-title">معرض صور {e(g["short"])}</h2>'
+                        f'<p>{len(photos)} صورة فعلية للموديلات المعروضة</p></div>'
+                        f'<ul class="gal-grid">{figs}</ul></div></section>')
     body = f"""<main id="main">
 {cat_nav(owner, g)}
 <section class="group-hero"><div class="wrap">
@@ -831,6 +844,7 @@ def build_group(owner, g):
 <div class="btn-row">
 <a class="btn btn-primary" href="#models">اعرض الموديلات{ICONS['go']}</a>
 <a class="btn btn-outline" href="{wa(ask)}" target="_blank" rel="noopener">{ICONS['wa']}اسأل عبر واتساب</a>
+{f'<a class="btn btn-outline" href="#gallery">صور فعلية ({len(photos)})</a>' if photos else ''}
 </div>
 </div>
 <figure class="group-hero-img">{picture(g['image'], g['orientation'], 'تصور ' + g['name'], '(min-width: 900px) 420px, 80vw', eager='high')}</figure>
@@ -851,6 +865,7 @@ def build_group(owner, g):
 </ul></div>
 {builder('gb', owner, g['name'])}
 </div></div></section>
+{gallery_html}
 <section class="band band-light" aria-labelledby="more-cats"><div class="wrap">
 <div class="browse-head"><h2 id="more-cats">فئات أخرى</h2><p><a href="{cat_path(owner)}">كل الفئات</a></p></div>
 <ol class="cat-grid cat-grid--small">{others}</ol></div></section>

@@ -177,3 +177,23 @@
     a.addEventListener("click", function () { a.closest("details").removeAttribute("open"); });
   });
 })();
+
+/* Gallery: click a photo to see it large (native dialog, closes with Esc, the button or a click outside). */
+(function () {
+  var items = document.querySelectorAll('[data-gal]');
+  if (!items.length || typeof HTMLDialogElement === 'undefined') return;
+  var box = document.createElement('dialog');
+  box.className = 'gal-box';
+  box.innerHTML = '<button type="button" aria-label="إغلاق">×</button><img alt=""><p></p>';
+  document.body.appendChild(box);
+  var img = box.querySelector('img'), cap = box.querySelector('p');
+  box.querySelector('button').addEventListener('click', function () { box.close(); });
+  box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+  items.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      img.src = a.href; img.alt = a.dataset.caption || ''; cap.textContent = a.dataset.caption || '';
+      box.showModal();
+    });
+  });
+})();

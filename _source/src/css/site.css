@@ -798,3 +798,18 @@ html.js .reveal.is-in { opacity: 1; transform: none; }
 .group-hero-img picture { display: block; }
 .group-hero + .band { padding-top: clamp(36px, 4vw, 56px); }
 .cat-tile-img { overflow: hidden; }
+
+/* ---------- gallery section at the end of a category page ---------- */
+.gal-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.gal-item { display: block; position: relative; overflow: hidden; border-radius: 14px; background: #fff; border: 1px solid var(--rule); text-decoration: none; color: var(--ink); aspect-ratio: 1 / 1; }
+.gal-item picture { display: block; width: 100%; height: 100%; }
+.gal-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.gal-item:hover img { transform: scale(1.04); }
+.gal-cap { position: absolute; inset-inline: 0; bottom: 0; padding: 22px 12px 8px; font-size: .8rem; color: #fff; background: linear-gradient(to top, rgba(5,10,20,.75), transparent); }
+@media (max-width: 899px) { .gal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.gal-box { border: 0; padding: 0; background: transparent; max-width: min(94vw, 1100px); max-height: 94vh; }
+.gal-box::backdrop { background: rgba(5, 10, 20, .88); }
+.gal-box img { max-width: 94vw; max-height: 82vh; width: auto; height: auto; margin: auto; border-radius: 10px; }
+.gal-box p { color: #fff; text-align: center; margin: 10px 0 0; }
+.gal-box button { position: absolute; top: 8px; inset-inline-start: 8px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; font-size: 1.3rem; cursor: pointer; }
