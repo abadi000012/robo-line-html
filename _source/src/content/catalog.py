@@ -117,8 +117,19 @@ from content import catalog_photos as _cp
 _HERE = _Path(__file__).parent
 _details = _json.load(open(_HERE / "picks_details.json"))["d"]
 _photos = _json.load(open(_HERE / "picks_photos.json")) if (_HERE / "picks_photos.json").exists() else {}
-for _m in _cp.build(_details, _photos):
+_prices = _json.load(open(_HERE / "picks_prices.json"))
+REDIRECTS = {}  # retired product slug -> current slug
+for _m in _cp.build(_details, _photos, _prices):
     _m["slug"] = _m["code"].lower()
+    _old = next((o for o in MODELS if _cp.MERGE.get(o["code"]) == _m["picker_id"]), None)
+    if _old:  # same machine as an older page: one page with all photos, the picked specs and price
+        _old["images"] = _old["images"][:1] + _m["images"] + _old["images"][1:]
+        _old["specs"] = _m["specs"]
+        _old["price"] = _m["price"]
+        _old["image_note"] = "صور فعلية للموديل مع صور توضيحية بهوية IGA؛ اللون والتغليف والشعار حسب طلبك."
+        _old["picker_id"] = _m["picker_id"]
+        REDIRECTS[_m["slug"]] = _old["slug"]
+        continue
     MODELS.append(_m)
 
 IMAGE_NOTE = "صور توضيحية بهوية IGA، أُعدّت استنادًا إلى صور الموديل؛ مشاهد المواقع محاكاة للاستخدام."

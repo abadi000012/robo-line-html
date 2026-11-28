@@ -112,7 +112,17 @@ def _specs(size, items):
     return out
 
 
-def build(details, photos):
+PRICE_TERMS = "شامل الشحن إلى المملكة. لا يشمل قارئ البطاقات البنكية والتخليص الجمركي وضريبة القيمة المضافة والتوصيل الداخلي."
+
+# older site models (IGA illustrations) that are the same machine as a picked model: old code -> picker id.
+# The picked model's photos, specs and price join the older page; the newer address redirects to it.
+MERGE = {'IGA-FL01': 'FL05',   # Haloo 10/12/20-door cabinet 1500x750x2200
+         'IGA-IC02': 'IC01',   # Haloo ice cream HL-BQL-B01, 1000x910x1980
+         'IGA-IC01': 'IC03',   # iPlaySmart pink ice cream AI012-A
+         'IGA-CC02': 'CC02'}   # Chuanbo CB328 cotton candy
+
+
+def build(details, photos, prices):
     """details: picker id -> dict(name, size, specs, use); photos: picker id -> [image stems] (clean only)."""
     models = []
     for pid, (code, cat, intro) in PICKS.items():
@@ -127,6 +137,6 @@ def build(details, photos):
             highlights=d['specs'][:3], uses=[u.strip() for u in d['use'].split('،')][:4],
             check=next(g[5] for g in GROUPS if g[0] == cat) if cat in [g[0] for g in GROUPS] else
                   'حدد الكهرباء والمساحة ووسيلة الدفع المحلية، ويُعتمد التكوين النهائي في العرض الفني.',
-            images=stems, image_note=PHOTO_NOTE, picker_id=pid,
+            images=stems, image_note=PHOTO_NOTE, picker_id=pid, price=prices[pid]['price'],
             source='factory quotation (see Vending Machines folder)', evidence='picked by Abadi 28 Nov 2026'))
     return models

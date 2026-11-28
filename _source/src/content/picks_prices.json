@@ -1,0 +1,380 @@
+{
+ "FL01": {
+  "price": 7655,
+  "cost": 6957,
+  "supplier": "Yunchuang 云创",
+  "model": "F03 3-door"
+ },
+ "FL02": {
+  "price": 10785,
+  "cost": 9802,
+  "supplier": "Yunchuang 云创",
+  "model": "F05 5-door"
+ },
+ "FL03": {
+  "price": 16560,
+  "cost": 15054,
+  "supplier": "Haloo",
+  "model": "F06 6-door indoor"
+ },
+ "FL04": {
+  "price": 14895,
+  "cost": 13540,
+  "supplier": "Yunchuang 云创",
+  "model": "F08 8-door"
+ },
+ "FL05": {
+  "price": 24260,
+  "cost": 22053,
+  "supplier": "Haloo",
+  "model": "F10 / F12 / F20"
+ },
+ "FL06": {
+  "price": 17210,
+  "cost": 15644,
+  "supplier": "Yunan 宇楠",
+  "model": "F12S economy 12-door"
+ },
+ "FL07": {
+  "price": 25950,
+  "cost": 23590,
+  "supplier": "IMT 印象",
+  "model": "F11 fan-shaped"
+ },
+ "FL08": {
+  "price": 32045,
+  "cost": 29128,
+  "supplier": "Haloo",
+  "model": "F30 half-round"
+ },
+ "FL09": {
+  "price": 29315,
+  "cost": 26649,
+  "supplier": "Xinzhiyuan 鑫之源",
+  "model": "F30T round tower"
+ },
+ "FL10": {
+  "price": 27005,
+  "cost": 24548,
+  "supplier": "Haloo",
+  "model": "F34 / F36"
+ },
+ "FL11": {
+  "price": 22590,
+  "cost": 20533,
+  "supplier": "Haloo",
+  "model": "6-door outdoor"
+ },
+ "FL12": {
+  "price": 31875,
+  "cost": 28976,
+  "supplier": "Haloo",
+  "model": "10-door outdoor"
+ },
+ "BG01": {
+  "price": 40390,
+  "cost": 36715,
+  "supplier": "iPlaySmart",
+  "model": "B033 burger"
+ },
+ "PZ01": {
+  "price": 41870,
+  "cost": 38060,
+  "supplier": "Haloo",
+  "model": "Refrigerated"
+ },
+ "PZ02": {
+  "price": 44450,
+  "cost": 40408,
+  "supplier": "Haloo",
+  "model": "Refrigerated + LED box"
+ },
+ "PZ03": {
+  "price": 49770,
+  "cost": 45242,
+  "supplier": "Haloo",
+  "model": "Frozen -18C"
+ },
+ "PZ04": {
+  "price": 52350,
+  "cost": 47590,
+  "supplier": "Haloo",
+  "model": "Frozen -18C + LED box"
+ },
+ "PZ05": {
+  "price": 47260,
+  "cost": 42961,
+  "supplier": "iPlaySmart",
+  "model": "013A 32in screen"
+ },
+ "PZ06": {
+  "price": 49720,
+  "cost": 45199,
+  "supplier": "iPlaySmart",
+  "model": "013B 32in screen"
+ },
+ "PZ07": {
+  "price": 49130,
+  "cost": 44662,
+  "supplier": "iPlaySmart",
+  "model": "14A 55in screen"
+ },
+ "PZ08": {
+  "price": 51590,
+  "cost": 46900,
+  "supplier": "iPlaySmart",
+  "model": "14B 55in screen"
+ },
+ "IC01": {
+  "price": 26070,
+  "cost": 23698,
+  "supplier": "Haloo",
+  "model": "Standard 100 cm"
+ },
+ "IC02": {
+  "price": 28515,
+  "cost": 25920,
+  "supplier": "Haloo",
+  "model": "New 110 cm"
+ },
+ "IC03": {
+  "price": 28315,
+  "cost": 25738,
+  "supplier": "iPlaySmart",
+  "model": "AI012-A 32in"
+ },
+ "IC04": {
+  "price": 40735,
+  "cost": 37031,
+  "supplier": "iPlaySmart",
+  "model": "AI012 large"
+ },
+ "SM01": {
+  "price": 18875,
+  "cost": 17155,
+  "supplier": "Haloo",
+  "model": "Countertop"
+ },
+ "SM02": {
+  "price": 13335,
+  "cost": 12118,
+  "supplier": "Haloo",
+  "model": "Blender machine"
+ },
+ "SM03": {
+  "price": 43155,
+  "cost": 39232,
+  "supplier": "Haloo",
+  "model": "Smoothie vending"
+ },
+ "SM04": {
+  "price": 39615,
+  "cost": 36013,
+  "supplier": "Chuanbo 川博",
+  "model": "S170 smoothie"
+ },
+ "CC01": {
+  "price": 23960,
+  "cost": 21779,
+  "supplier": "Chuanbo 川博",
+  "model": "C525 deluxe"
+ },
+ "CC02": {
+  "price": 22515,
+  "cost": 20465,
+  "supplier": "Chuanbo 川博",
+  "model": "C328 standard"
+ },
+ "CC03": {
+  "price": 30090,
+  "cost": 27351,
+  "supplier": "Chuanbo 川博",
+  "model": "C730 cart"
+ },
+ "CC04": {
+  "price": 23450,
+  "cost": 21314,
+  "supplier": "Fun Vending",
+  "model": "T95 (C95)"
+ },
+ "HF01": {
+  "price": 26690,
+  "cost": 24263,
+  "supplier": "Haloo",
+  "model": "Standard single"
+ },
+ "HF02": {
+  "price": 29185,
+  "cost": 26531,
+  "supplier": "Haloo",
+  "model": "Standard dual"
+ },
+ "HF03": {
+  "price": 31355,
+  "cost": 28500,
+  "supplier": "Haloo",
+  "model": "Big capacity single"
+ },
+ "HF04": {
+  "price": 33430,
+  "cost": 30390,
+  "supplier": "Haloo",
+  "model": "Big capacity dual"
+ },
+ "HF05": {
+  "price": 35680,
+  "cost": 32432,
+  "supplier": "Haloo",
+  "model": "Frozen -18C (a)"
+ },
+ "HF06": {
+  "price": 38175,
+  "cost": 34700,
+  "supplier": "Haloo",
+  "model": "Frozen -18C (b)"
+ },
+ "CF01": {
+  "price": 36760,
+  "cost": 33414,
+  "supplier": "Haloo",
+  "model": "Capsule HL-KFJX-C1"
+ },
+ "CF02": {
+  "price": 39595,
+  "cost": 35994,
+  "supplier": "Haloo",
+  "model": "Capsule HL-KFJX-C2"
+ },
+ "CF03": {
+  "price": 26255,
+  "cost": 23864,
+  "supplier": "Haloo",
+  "model": "Capsule HL-KFJ-C2"
+ },
+ "CF04": {
+  "price": 13040,
+  "cost": 11851,
+  "supplier": "Haloo",
+  "model": "Desktop HL-KFJT-C4"
+ },
+ "DS01": {
+  "price": 15095,
+  "cost": 13718,
+  "supplier": "Haloo",
+  "model": "5in keypad (a)"
+ },
+ "DS02": {
+  "price": 15925,
+  "cost": 14474,
+  "supplier": "Haloo",
+  "model": "5in keypad (b)"
+ },
+ "DS03": {
+  "price": 16340,
+  "cost": 14852,
+  "supplier": "Haloo",
+  "model": "21.5in touch"
+ },
+ "DS04": {
+  "price": 17470,
+  "cost": 15881,
+  "supplier": "Haloo",
+  "model": "49in full touch"
+ },
+ "DS05": {
+  "price": 9320,
+  "cost": 8470,
+  "supplier": "TCN",
+  "model": "TCN-CSC-10G(H5)"
+ },
+ "DS06": {
+  "price": 10700,
+  "cost": 9723,
+  "supplier": "TCN",
+  "model": "TCN-CSC-10C(V22)"
+ },
+ "DS07": {
+  "price": 12290,
+  "cost": 11170,
+  "supplier": "TCN",
+  "model": "TCN-CEL-11G(H5) outdoor"
+ },
+ "IM01": {
+  "price": 27140,
+  "cost": 24672,
+  "supplier": "Haloo",
+  "model": "No auto sealing small"
+ },
+ "IM02": {
+  "price": 39310,
+  "cost": 35735,
+  "supplier": "Haloo",
+  "model": "No auto sealing large"
+ },
+ "IM03": {
+  "price": 44700,
+  "cost": 40636,
+  "supplier": "Haloo",
+  "model": "Auto sealing"
+ },
+ "IM04": {
+  "price": 64105,
+  "cost": 58276,
+  "supplier": "Haloo",
+  "model": "Auto sealing large"
+ },
+ "CK01": {
+  "price": 21640,
+  "cost": 19669,
+  "supplier": "Haloo",
+  "model": "Standard"
+ },
+ "CK02": {
+  "price": 24235,
+  "cost": 22030,
+  "supplier": "Haloo",
+  "model": "Large capacity"
+ },
+ "CK03": {
+  "price": 29505,
+  "cost": 26819,
+  "supplier": "Haloo",
+  "model": "Frozen -18C"
+ },
+ "PF01": {
+  "price": 23745,
+  "cost": 21583,
+  "supplier": "Haloo",
+  "model": "Perfume vending"
+ },
+ "NL01": {
+  "price": 32830,
+  "cost": 29843,
+  "supplier": "Haloo",
+  "model": "Nail vending"
+ },
+ "HC01": {
+  "price": 11415,
+  "cost": 10373,
+  "supplier": "Haloo",
+  "model": "1 helmet"
+ },
+ "HC02": {
+  "price": 12660,
+  "cost": 11507,
+  "supplier": "Haloo",
+  "model": "2 helmets"
+ },
+ "GF01": {
+  "price": 27640,
+  "cost": 25126,
+  "supplier": "Haloo",
+  "model": "Golf ball vending"
+ },
+ "RV01": {
+  "price": 16705,
+  "cost": 15184,
+  "supplier": "Leesche",
+  "model": "RVM100-C"
+ }
+}

@@ -490,6 +490,20 @@ def table(head_cells, rows):
 
 # ---------------------------------------------------------------- pages
 
+from content.catalog_photos import PRICE_TERMS  # noqa: E402
+
+
+def fmt_price(n):
+    return f"{n:,}"
+
+
+def price_html(model):
+    if not model.get("price"):
+        return ""
+    return (f'<p class="product-price"><span class="product-price-label">السعر للوحدة</span>'
+            f'<strong>{fmt_price(model["price"])}</strong> <span>ريال سعودي</span></p>')
+
+
 def model_card(model):
     highlights = "".join(f"<li>{e(s)}</li>" for s in model["highlights"])
     return f'''<article class="model-card">
@@ -498,7 +512,7 @@ def model_card(model):
 </a><div class="model-card-copy"><p class="model-code">{ltr(model['code'])}</p>
 <h3><a href="{product_path(model)}">{e(model['name'])}</a></h3>
 <ul class="model-highlights">{highlights}</ul>
-<a class="model-link" href="{product_path(model)}">الصور والمواصفات {ICONS['go']}</a>
+{f'<p class="model-price">{fmt_price(model["price"])} <span>ر.س</span></p>' if model.get('price') else ''}<a class="model-link" href="{product_path(model)}">الصور والمواصفات {ICONS['go']}</a>
 </div></article>'''
 
 
@@ -535,8 +549,8 @@ def build_product(model):
 <h1>{e(model['name'])}</h1><p class="product-label">{e(model['label'])}</p>
 <p>{e(model['intro'])}</p>
 <dl class="product-quick">{''.join(f'<div><dt>{e(k)}</dt><dd>{spec_value(v)}</dd></div>' for k,v in model['specs'][:3])}</dl>
-<div class="btn-row"><a class="btn btn-primary" href="{wa(ask_text)}" target="_blank" rel="noopener">{ICONS['wa']}اطلب عرضًا لهذا الموديل</a><a class="btn btn-light" href="#specifications">المواصفات الكاملة</a></div>
-<p class="note-sm">السعر والتجهيز حسب عرض المشروع. أرسل المدينة والموقع والكمية المطلوبة.</p>
+{price_html(model)}<div class="btn-row"><a class="btn btn-primary" href="{wa(ask_text)}" target="_blank" rel="noopener">{ICONS['wa']}{'اطلب هذا الموديل' if model.get('price') else 'اطلب عرضًا لهذا الموديل'}</a><a class="btn btn-light" href="#specifications">المواصفات الكاملة</a></div>
+<p class="note-sm">{e(PRICE_TERMS) if model.get('price') else 'السعر والتجهيز حسب عرض المشروع. أرسل المدينة والموقع والكمية المطلوبة.'}</p>
 <a class="product-back" href="{back}">قارن موديلات {e(group['short'])} {ICONS['go']}</a>
 </div></div></div></div>
 <section class="band band-steel" id="specifications" aria-labelledby="spec-title"><div class="wrap product-details">
@@ -550,7 +564,8 @@ def build_product(model):
          'name': model['name'] + ' ' + model['code'], 'sku': model['code'],
          'description': model['intro'], 'brand': {'@type': 'Brand', 'name': 'IGA Lines'},
          'image': [img_url(s, kind if i == 0 else 'photo') for i,s in enumerate(model['images'])],
-         'additionalProperty': [{'@type': 'PropertyValue', 'name': k, 'value': v} for k,v in model['specs']]},
+         'additionalProperty': [{'@type': 'PropertyValue', 'name': k, 'value': v} for k,v in model['specs']],
+         **({'offers': {'@type': 'Offer', 'price': str(model['price']), 'priceCurrency': 'SAR', 'url': page_url}} if model.get('price') else {})},
         {'@type': 'WebPage', '@id': page_url + '#webpage', 'url': page_url,
          'name': model['name'], 'inLanguage': 'ar-SA', 'isPartOf': {'@id': SITE_ID},
          'mainEntity': {'@id': page_url + '#product'}, 'breadcrumb': {'@id': page_url + '#breadcrumb'}},
@@ -1004,7 +1019,7 @@ RewriteRule ^(README\.md|\.gitignore)$ - [F,L]
 
 # Addresses from the previous website
 RewriteRule ^products(\.html)?/?$ /categories/vending-machines/ [R=301,L]
-# Retired product addresses redirect only when no current product directory exists.
+{''.join(f'RewriteRule ^products/{a}/?$ /products/{b}/ [R=301,L]' + chr(10) for a, b in catalog.REDIRECTS.items())}# Retired product addresses redirect only when no current product directory exists.
 RewriteCond %{{REQUEST_FILENAME}} !-d
 RewriteCond %{{REQUEST_FILENAME}} !-f
 RewriteRule ^products/ /categories/vending-machines/ [R=301,L]

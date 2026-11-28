@@ -22,6 +22,10 @@ RewriteRule ^products/iga-cw[0-9]+/?.*$ /categories/vending-machines/ [R=302,L]
 
 # Addresses from the previous website
 RewriteRule ^products(\.html)?/?$ /categories/vending-machines/ [R=301,L]
+RewriteRule ^products/iga-fl04/?$ /products/iga-fl01/ [R=301,L]
+RewriteRule ^products/iga-ic04/?$ /products/iga-ic02/ [R=301,L]
+RewriteRule ^products/iga-ic06/?$ /products/iga-ic01/ [R=301,L]
+RewriteRule ^products/iga-cc04/?$ /products/iga-cc02/ [R=301,L]
 # Retired product addresses redirect only when no current product directory exists.
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f

@@ -721,3 +721,11 @@ html.js .reveal.is-in { opacity: 1; transform: none; }
   .band-dark, .band-hull, .hero { background: #fff !important; color: #000 !important; }
   .rail-title__main { background: none; }
 }
+
+/* prices (28 Nov 2026) */
+.model-price { margin: -10px 0 16px; font-weight: 700; font-size: 1.15rem; color: var(--ink, #0c1b33); font-variant-numeric: tabular-nums; }
+.model-price span { font-size: .8rem; font-weight: 500; color: var(--slate); }
+.product-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 18px 0 14px; padding: 12px 16px; border-radius: 10px; background: rgba(31, 95, 191, .08); font-variant-numeric: tabular-nums; }
+.product-price-label { width: 100%; font-size: .8rem; color: var(--slate); }
+.product-price strong { font-size: 1.8rem; line-height: 1.1; }
+.product-price span:last-child { color: var(--slate); }
