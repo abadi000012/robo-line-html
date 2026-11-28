@@ -7,6 +7,7 @@ Factory names stay here as editorial records only and never appear on the site.
 """
 
 PHOTO_NOTE = "صور فعلية للموديل؛ اللون والتغليف والشعار حسب طلبك."
+AI_NOTE = "صورة توضيحية للموديل؛ اللون والتغليف والشعار حسب طلبك."
 
 # new catalog groups: (id, name, short, tag, body, check)
 GROUPS = [
@@ -137,6 +138,6 @@ def build(details, photos, prices):
             highlights=d['specs'][:3], uses=[u.strip() for u in d['use'].split('،')][:4],
             check=next(g[5] for g in GROUPS if g[0] == cat) if cat in [g[0] for g in GROUPS] else
                   'حدد الكهرباء والمساحة ووسيلة الدفع المحلية، ويُعتمد التكوين النهائي في العرض الفني.',
-            images=stems, image_note=PHOTO_NOTE, picker_id=pid, price=prices[pid]['price'],
+            images=stems, image_note=(AI_NOTE if all('-ai' in x for x in stems) else PHOTO_NOTE), picker_id=pid, price=prices[pid]['price'],
             source='factory quotation (see Vending Machines folder)', evidence='picked by Abadi 28 Nov 2026'))
     return models
