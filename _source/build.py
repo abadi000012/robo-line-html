@@ -41,6 +41,9 @@ for owner, models in MODEL_SECTIONS:
             group["models"] = selected
             group["image"] = selected[0]["images"][0]
 
+for _owner, _models in MODEL_SECTIONS:  # a group with no model (no usable photo yet) is not shown
+    _owner["products"] = [g for g in _owner["products"] if g.get("models") or g.get("image")]
+
 CATS = {m.CATEGORY["slug"]: m.CATEGORY for m in (vending, packaging, recycling, car_wash)}
 ORDERED = [CATS[s] for s in site.CATEGORY_ORDER]
 CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
@@ -491,7 +494,7 @@ def model_card(model):
     highlights = "".join(f"<li>{e(s)}</li>" for s in model["highlights"])
     return f'''<article class="model-card">
 <a class="model-card-image" href="{product_path(model)}" aria-label="{e(model['name'])} — {model['code']}">
-{picture(model['images'][0], model.get('orientation', 'portrait'), model['name'] + ' بهوية IGA', '(min-width: 1000px) 360px, (min-width: 640px) 45vw, 90vw')}
+{picture(model['images'][0], model.get('orientation', 'portrait'), model['name'] + ('' if model.get('image_note') else ' بهوية IGA'), '(min-width: 1000px) 360px, (min-width: 640px) 45vw, 90vw')}
 </a><div class="model-card-copy"><p class="model-code">{ltr(model['code'])}</p>
 <h3><a href="{product_path(model)}">{e(model['name'])}</a></h3>
 <ul class="model-highlights">{highlights}</ul>
@@ -508,7 +511,8 @@ def build_product(model):
     page_url = url(path)
     back = cat_path(owner) + '#' + group['id']
     ask_text = f"مرحبًا IGA Lines، أرغب بعرض سعر ومواصفات {model['name']}، رمز المنتج {model['code']}."
-    labels = ['خلفية بيضاء', 'في الموقع — 1', 'في الموقع — 2']
+    labels = (['خلفية بيضاء', 'في الموقع — 1', 'في الموقع — 2'] if not model.get('image_note')
+              else [f'الصورة {i + 1}' for i in range(len(model['images']))])
     gallery = ''
     for i, (stem, label) in enumerate(zip(model['images'], labels)):
         gallery += f'''<figure class="product-slide" id="photo-{i}" data-photo="{i}">
@@ -526,7 +530,7 @@ def build_product(model):
 <div class="product-layout">
 <div class="product-gallery" data-gallery><div class="product-photos">{gallery}</div>
 <nav class="product-thumbs" aria-label="صور المنتج">{thumbs}</nav>
-<p class="product-caption">{e(catalog.IMAGE_NOTE)}</p></div>
+<p class="product-caption">{e(model.get('image_note', catalog.IMAGE_NOTE))}</p></div>
 <div class="product-summary"><p class="eyebrow">{e(group['short'])} <span aria-hidden="true">/</span> {ltr(model['code'])}</p>
 <h1>{e(model['name'])}</h1><p class="product-label">{e(model['label'])}</p>
 <p>{e(model['intro'])}</p>
@@ -539,7 +543,7 @@ def build_product(model):
 <div>{section_head('المواصفات الفنية', 'spec-title')}<dl class="product-specs"><div><dt>رمز المنتج لدى IGA</dt><dd>{ltr(model['code'])}</dd></div>{specs}</dl><p class="note-sm">{e(model.get('spec_note', catalog.SPEC_NOTE))}</p></div>
 <aside class="product-planning"><h2>هل يناسب موقعك؟</h2><p class="eyebrow">مواقع مقترحة للدراسة</p><p>{uses}</p><h3>قبل تجهيز الموقع</h3><p>{e(model['check'])}</p><h3>ما الذي نراجعه معك؟</h3><ul>{''.join(f'<li>{e(x)}</li>' for x in planning)}</ul><a class="btn btn-primary" href="{wa(ask_text)}" target="_blank" rel="noopener">ناقش تجهيز مشروعك {ICONS['go']}</a></aside>
 </div></section>
-<section class="band band-light" aria-labelledby="related-models"><div class="wrap">{section_head('موديلات أخرى من الفئة نفسها', 'related-models')}<div class="model-grid">{related}</div><a class="product-back" href="{cat_path(owner)}">تصفح جميع الحلول {ICONS['go']}</a></div></section>
+{f'<section class="band band-light" aria-labelledby="related-models"><div class="wrap">' + section_head('موديلات أخرى من الفئة نفسها', 'related-models') + f'<div class="model-grid">{related}</div>' if related else '<section class="band band-light"><div class="wrap">'}<a class="product-back" href="{cat_path(owner)}">تصفح جميع الحلول {ICONS['go']}</a></div></section>
 </main>'''
     nodes = [
         {'@type': 'Product', '@id': page_url + '#product', 'url': page_url,
@@ -554,6 +558,10 @@ def build_product(model):
     p = dict(path=path, title=f"{model['name']} {model['code']} | المواصفات والصور | IGA Lines",
              description=model['intro'], og=model['slug'], jsonld=jsonld(nodes), dock=ask_text)
     write(path, page(p, body))
+
+def count_ar(n):
+    return "موديل واحد" if n == 1 else "موديلان" if n == 2 else f"{n} موديلات" if n <= 10 else f"{n} موديلًا"
+
 
 def build_category(c):
     path = cat_path(c)
@@ -587,7 +595,7 @@ def build_category(c):
         if p.get('models'):
             cards = ''.join(model_card(m) for m in p['models'])
             articles += f'''<article class="catalog-group{' catalog-group--landscape' if not portrait else ''}" id="{p['id']}" aria-labelledby="{p['id']}-t">
-<div class="catalog-group-head"><div><p class="eyebrow">{e(p['tag'])}</p><h2 id="{p['id']}-t">{e(p['name'])}</h2></div><span class="model-count">{len(p['models'])} موديلات</span></div>
+<div class="catalog-group-head"><div><p class="eyebrow">{e(p['tag'])}</p><h2 id="{p['id']}-t">{e(p['name'])}</h2></div><span class="model-count">{count_ar(len(p['models']))}</span></div>
 <p class="catalog-intro">{md(p['body'])}</p><div class="model-grid">{cards}</div>
 <p class="catalog-check"><strong>قبل الاختيار:</strong> {md(p['check'])}</p></article>'''
             continue

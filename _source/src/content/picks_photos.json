@@ -1,0 +1,121 @@
+{
+ "BG01": [
+  "iga-p-bg01-1",
+  "iga-p-bg01-2",
+  "iga-p-bg01-3",
+  "iga-p-bg01-4"
+ ],
+ "CC01": [
+  "iga-p-cc01-1",
+  "iga-p-cc01-2"
+ ],
+ "CC02": [
+  "iga-p-cc02-1",
+  "iga-p-cc02-2",
+  "iga-p-cc02-3"
+ ],
+ "CC03": [
+  "iga-p-cc03-1"
+ ],
+ "CC04": [
+  "iga-p-cc04-2"
+ ],
+ "CK01": [
+  "iga-p-ck01-1"
+ ],
+ "CK02": [
+  "iga-p-ck02-2"
+ ],
+ "DS05": [
+  "iga-p-ds05-1"
+ ],
+ "DS06": [
+  "iga-p-ds06-1"
+ ],
+ "DS07": [
+  "iga-p-ds07-1"
+ ],
+ "FL03": [
+  "iga-p-fl03-2",
+  "iga-p-fl03-3"
+ ],
+ "FL05": [
+  "iga-p-fl05-2"
+ ],
+ "FL08": [
+  "iga-p-fl08-2"
+ ],
+ "FL09": [
+  "iga-p-fl09-2",
+  "iga-p-fl09-3",
+  "iga-p-fl09-4"
+ ],
+ "GF01": [
+  "iga-p-gf01-1",
+  "iga-p-gf01-2"
+ ],
+ "HC01": [
+  "iga-p-hc01-1"
+ ],
+ "HC02": [
+  "iga-p-hc02-2"
+ ],
+ "HF01": [
+  "iga-p-hf01-2"
+ ],
+ "IC01": [
+  "iga-p-ic01-2",
+  "iga-p-ic01-3"
+ ],
+ "IC02": [
+  "iga-p-ic02-3"
+ ],
+ "IC03": [
+  "iga-p-ic03-1"
+ ],
+ "IC04": [
+  "iga-p-ic04-1"
+ ],
+ "IM01": [
+  "iga-p-im01-1"
+ ],
+ "IM02": [
+  "iga-p-im02-1",
+  "iga-p-im02-2"
+ ],
+ "IM03": [
+  "iga-p-im03-1",
+  "iga-p-im03-3"
+ ],
+ "IM04": [
+  "iga-p-im04-2"
+ ],
+ "NL01": [
+  "iga-p-nl01-1",
+  "iga-p-nl01-2"
+ ],
+ "PF01": [
+  "iga-p-pf01-1",
+  "iga-p-pf01-2"
+ ],
+ "PZ01": [
+  "iga-p-pz01-3"
+ ],
+ "PZ02": [
+  "iga-p-pz02-3"
+ ],
+ "SM01": [
+  "iga-p-sm01-1",
+  "iga-p-sm01-2",
+  "iga-p-sm01-3"
+ ],
+ "SM02": [
+  "iga-p-sm02-1",
+  "iga-p-sm02-2",
+  "iga-p-sm02-3"
+ ],
+ "SM03": [
+  "iga-p-sm03-1",
+  "iga-p-sm03-2"
+ ]
+}

@@ -110,5 +110,16 @@ for model in MODELS:
     model["slug"] = model["code"].lower()
     model["images"] = [f"iga-{model['asset']}-{v}" for v in ("white", "setting-1", "setting-2")]
 
+# 28 Nov 2026: 44 models picked by Abadi, with real model photos (see catalog_photos.py)
+import json as _json
+from pathlib import Path as _Path
+from content import catalog_photos as _cp
+_HERE = _Path(__file__).parent
+_details = _json.load(open(_HERE / "picks_details.json"))["d"]
+_photos = _json.load(open(_HERE / "picks_photos.json")) if (_HERE / "picks_photos.json").exists() else {}
+for _m in _cp.build(_details, _photos):
+    _m["slug"] = _m["code"].lower()
+    MODELS.append(_m)
+
 IMAGE_NOTE = "صور توضيحية بهوية IGA، أُعدّت استنادًا إلى صور الموديل؛ مشاهد المواقع محاكاة للاستخدام."
 SPEC_NOTE = "المواصفات مرجعية للتجهيز المعروض، وليست ضمانًا لأداء التشغيل. يُعتمد التكوين النهائي والأبعاد والكهرباء والدفع المحلي في العرض الفني قبل الطلب."
