@@ -36,6 +36,7 @@ for owner, models in MODEL_SECTIONS:
     for model in models:
         model["section"] = owner["slug"]
     for group in owner["products"]:
+        group["owner"] = owner["slug"]
         selected = [m for m in models if m["category"] == group["id"]]
         if selected:
             group["models"] = selected
@@ -80,6 +81,40 @@ def cat_path(c):
 
 def product_path(model):
     return f"/products/{model['slug']}/"
+
+
+def group_path(group):
+    """Each product group (flowers, ice cream, ...) has its own page inside its category."""
+    return f"/categories/{group['owner']}/{group['id']}/"
+
+
+def group_from_price(group):
+    prices = [m["price"] for m in group.get("models", []) if m.get("price")]
+    return min(prices) if prices else None
+
+
+def group_tiles(groups, current=None, eager=False):
+    """Category tiles: photo, name, model count and starting price. Used on the hub and group pages."""
+    out = ""
+    for n, g in enumerate(groups):
+        if g is current:
+            continue
+        count = len(g.get("models", []))
+        low = group_from_price(g)
+        price = f'<span class="tile-price">من {fmt_price(low)} ر.س</span>' if low else '<span class="tile-price">السعر عند الطلب</span>'
+        out += (f'<li id="{g["id"]}"><a class="cat-tile" href="{group_path(g)}">'
+                f'<span class="cat-tile-img">{picture(g["image"], g["orientation"], "", "(min-width: 1100px) 250px, (min-width: 700px) 30vw, 45vw", eager=eager and n < 8)}</span>'
+                f'<span class="cat-tile-body"><span class="cat-tile-name">{e(g["short"])}</span>'
+                f'<span class="cat-tile-meta">{count_ar(count) if count else ""}{" · " if count else ""}{price}</span></span></a></li>')
+    return out
+
+
+def cat_nav(owner, current):
+    """Horizontal strip of all groups so visitors jump between categories without going back."""
+    items = "".join(
+        f'<li><a href="{group_path(g)}"{" aria-current=\"page\"" if g is current else ""}>{e(g["short"])}</a></li>'
+        for g in owner["products"])
+    return f'<nav class="cat-nav" aria-label="فئات {e(owner["nav"])}"><div class="wrap"><ol><li><a href="{cat_path(owner)}">كل الفئات</a></li>{items}</ol></div></nav>'
 
 
 def wa(text):
@@ -523,7 +558,7 @@ def build_product(model):
     planning = model.get('planning', ['المساحة والتهوية ومسار التعبئة والصيانة.', 'الكهرباء وتكامل وسيلة الدفع المحلية.', 'الكمية والشحن والتركيب وخطة قطع الغيار.'])
     path = product_path(model)
     page_url = url(path)
-    back = cat_path(owner) + '#' + group['id']
+    back = group_path(group)
     ask_text = f"مرحبًا IGA Lines، أرغب بعرض سعر ومواصفات {model['name']}، رمز المنتج {model['code']}."
     labels = (['خلفية بيضاء', 'في الموقع — 1', 'في الموقع — 2'] if not model.get('image_note')
               else [f'الصورة {i + 1}' for i in range(len(model['images']))])
@@ -569,7 +604,7 @@ def build_product(model):
         {'@type': 'WebPage', '@id': page_url + '#webpage', 'url': page_url,
          'name': model['name'], 'inLanguage': 'ar-SA', 'isPartOf': {'@id': SITE_ID},
          'mainEntity': {'@id': page_url + '#product'}, 'breadcrumb': {'@id': page_url + '#breadcrumb'}},
-        breadcrumb_node(page_url, [('الرئيسية', url('/')), (owner['nav'], url(cat_path(owner))), (model['name'], page_url)])]
+        breadcrumb_node(page_url, [('الرئيسية', url('/')), (owner['nav'], url(cat_path(owner))), (group['short'], url(group_path(group))), (model['name'], page_url)])]
     p = dict(path=path, title=f"{model['name']} {model['code']} | المواصفات والصور | IGA Lines",
              description=model['intro'], og=model['slug'], jsonld=jsonld(nodes), dock=ask_text)
     write(path, page(p, body))
@@ -673,30 +708,34 @@ def build_category(c):
                    f'<div><h3>{e(o["name"])}</h3><p>{e(o["card_lead"])}</p></div></a>')
 
     ask_cat = wa(f"مرحبًا IGA Lines، أرغب بعرض سعر لـ{c['name']}.")
-    body = f"""<main id="main">
-<section class="hero">
-{hero_bg()}
-<div class="wrap">
-<nav class="crumbs" aria-label="مسار التصفح"><ol><li><a href="/">الرئيسية</a></li><li aria-current="page">{e(c['name'])}</li></ol></nav>
-<p class="eyebrow">{e(c['eyebrow'])}</p>
-{rail_title(c['h1_main'], c['h1_tail'])}
-<p class="lede">{md(c['lead'])}</p>
-<div class="btn-row">
-<a class="btn btn-primary" href="{ask_cat}" target="_blank" rel="noopener">{ICONS['wa']}اطلب عرضًا عبر واتساب</a>
-<a class="btn btn-outline" href="tel:{site.PHONE_E164}">{ICONS['phone']}اتصل {ltr(site.PHONE_DISPLAY)}</a>
-</div>
-<p class="meta">آخر تحديث: <time datetime="{site.UPDATED_ISO}">{site.UPDATED_AR}</time></p>
-<ol class="showcase showcase--{kind}">{show}</ol>
-</div>
-</section>
-<div class="zone">
+    grouped = any(p.get('models') for p in products)
+    total_models = sum(len(p.get('models', [])) for p in products)
+    browse = (f'<section class="band band-light cat-browse" aria-labelledby="browse"><div class="wrap">'
+              f'<div class="browse-head"><h2 id="browse">تصفح حسب الفئة</h2><p>{count_ar(len(products))} فئة · {total_models} موديلًا</p></div>'
+              f'<ol class="cat-grid">{group_tiles(products, eager=True)}</ol></div></section>') if grouped else ""
+    legacy = "" if grouped else f"""<div class="zone">
 <div class="stationbar" data-stations><nav aria-label="حلول {e(c['name'])}"><ol style="--n:{len(products)}">{stations}</ol></nav></div>
-<section class="band band-steel" aria-labelledby="intro"><div class="wrap"><div class="prose">{h2(intro['title'], 'intro')}{intro_html}</div></div></section>
 <section class="band band-light solutions" aria-label="{e(sol.get('title') or c['name'])}"><div class="wrap">
 {sol_head}
 {articles}
 </div></section>
+</div>"""
+    body = f"""<main id="main">
+<section class="hero hero--compact">
+{hero_bg()}
+<div class="wrap">
+<nav class="crumbs" aria-label="مسار التصفح"><ol><li><a href="/">الرئيسية</a></li><li aria-current="page">{e(c['name'])}</li></ol></nav>
+<h1 class="hero-title">{e(c['h1_main'])} <span>{e(c['h1_tail'])}</span></h1>
+<p class="lede">{md(c['lead'])}</p>
+<div class="btn-row">
+<a class="btn btn-primary" href="#browse">تصفح الفئات{ICONS['go']}</a>
+<a class="btn btn-outline" href="{ask_cat}" target="_blank" rel="noopener">{ICONS['wa']}اطلب عرضًا عبر واتساب</a>
 </div>
+</div>
+</section>
+{browse}
+{legacy}
+<section class="band band-steel" aria-labelledby="intro"><div class="wrap"><div class="prose">{h2(intro['title'], 'intro')}{intro_html}</div></div></section>
 <section class="band band-steel" aria-labelledby="extras"><div class="wrap">{section_head(ex['title'], 'extras', ex.get('intro'))}<div class="cards">{extras}</div></div></section>
 <section class="band band-light" aria-labelledby="specs"><div class="wrap">{specs_html}</div></section>
 {loc_html}
@@ -761,6 +800,78 @@ def build_category(c):
     write(path, page(p, body))
 
 
+def build_group(owner, g):
+    path = group_path(g)
+    page_url = url(path)
+    models = g.get("models", [])
+    low = group_from_price(g)
+    ask = f"مرحبًا IGA Lines، أرغب بعرض سعر عن {g['name']}."
+    cards = "".join(model_card(m) for m in models)
+    feats = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in g.get("features") or [])
+    facts = (f'<li><strong>{len(models)}</strong><span>{"موديل" if len(models) == 1 else "موديلات"}</span></li>'
+             + (f'<li><strong>{fmt_price(low)}</strong><span>ر.س يبدأ من</span></li>' if low else '<li><strong>عند الطلب</strong><span>السعر</span></li>')
+             + '<li><strong>جديدة</strong><span>من المصنع</span></li>')
+    extra = ""
+    if feats or g.get("opportunity"):
+        extra = (f'<section class="band band-steel" aria-labelledby="g-why"><div class="wrap group-why">'
+                 f'<div>{h2("ما الذي تقدمه هذه الفئة", "g-why")}' + (f'<dl class="plate">{feats}</dl>' if feats else '') + '</div>'
+                 + (f'<aside class="group-note"><p><strong>فكرة للتشغيل:</strong> {md(g["opportunity"])}</p>' if g.get("opportunity") else '<aside class="group-note">')
+                 + f'<p><strong>قبل الاختيار:</strong> {md(g["check"])}</p></aside></div></section>')
+    others = group_tiles(owner["products"], current=g)
+    body = f"""<main id="main">
+{cat_nav(owner, g)}
+<section class="group-hero"><div class="wrap">
+<nav class="crumbs" aria-label="مسار التصفح"><ol><li><a href="/">الرئيسية</a></li><li><a href="{cat_path(owner)}">{e(owner['nav'])}</a></li><li aria-current="page">{e(g['short'])}</li></ol></nav>
+<div class="group-hero-grid">
+<div class="group-hero-text">
+<p class="eyebrow">{e(g['tag'])}</p>
+<h1>{e(g['name'])}</h1>
+<p class="lede">{md(g['body'])}</p>
+<ul class="group-facts">{facts}</ul>
+<div class="btn-row">
+<a class="btn btn-primary" href="#models">اعرض الموديلات{ICONS['go']}</a>
+<a class="btn btn-outline" href="{wa(ask)}" target="_blank" rel="noopener">{ICONS['wa']}اسأل عبر واتساب</a>
+</div>
+</div>
+<figure class="group-hero-img">{picture(g['image'], g['orientation'], 'تصور ' + g['name'], '(min-width: 900px) 420px, 80vw', eager='high')}</figure>
+</div>
+</div></section>
+<section class="band band-light" id="models" aria-labelledby="models-title"><div class="wrap">
+<div class="browse-head"><h2 id="models-title">موديلات {e(g['short'])}</h2><p>{count_ar(len(models))}{' · الأسعار للوحدة بالريال' if low else ''}</p></div>
+<div class="model-grid">{cards}</div>
+{f'<p class="note-sm" style="margin-top:20px">{e(PRICE_TERMS)}</p>' if low else ''}
+</div></section>
+{extra}
+<section class="band band-dark" id="quote" aria-labelledby="quote-title"><div class="wrap">
+{section_head('اطلب عرض سعر', 'quote-title', 'اختر الموديل وأرسل المدينة والكمية، ونرد عليك بعرض واضح.')}
+<div class="quote-grid"><div class="quote-info"><ul class="contact-lines">
+<li><a href="{wa(ask)}" target="_blank" rel="noopener">{ICONS['wa']}واتساب {ltr(site.PHONE_DISPLAY)}</a></li>
+<li><a href="tel:{site.PHONE_E164}">{ICONS['phone']}{ltr(site.PHONE_DISPLAY)}</a></li>
+<li><a href="mailto:{site.EMAIL}">{ICONS['mail']}{ltr(site.EMAIL)}</a></li>
+</ul></div>
+{builder('gb', owner, g['name'])}
+</div></div></section>
+<section class="band band-light" aria-labelledby="more-cats"><div class="wrap">
+<div class="browse-head"><h2 id="more-cats">فئات أخرى</h2><p><a href="{cat_path(owner)}">كل الفئات</a></p></div>
+<ol class="cat-grid cat-grid--small">{others}</ol></div></section>
+</main>
+"""
+    nodes = [
+        {"@type": "CollectionPage", "@id": page_url + "#webpage", "url": page_url, "name": g["name"],
+         "description": plain(g["body"]), "inLanguage": "ar-SA", "isPartOf": {"@id": SITE_ID},
+         "publisher": {"@id": ORG_ID}, "breadcrumb": {"@id": page_url + "#breadcrumb"},
+         "mainEntity": {"@id": page_url + "#models"},
+         "primaryImageOfPage": {"@type": "ImageObject", "url": img_url(g["image"], g["orientation"])}},
+        {"@type": "ItemList", "@id": page_url + "#models", "name": g["name"], "numberOfItems": len(models),
+         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"] + " " + m["code"],
+                              "url": url(product_path(m))} for i, m in enumerate(models)]},
+        breadcrumb_node(page_url, [("الرئيسية", url("/")), (owner["nav"], url(cat_path(owner))), (g["short"], page_url)]),
+    ]
+    p = dict(path=path, title=f"{g['name']} | {count_ar(len(models))} بالأسعار | IGA Lines",
+             description=plain(g["body"])[:155], og=owner["slug"], jsonld=jsonld(nodes), dock=ask)
+    write(path, page(p, body))
+
+
 def build_home():
     h = home_content.HOME
     stations = ""
@@ -769,7 +880,7 @@ def build_home():
     for n, (c, grp) in enumerate(cards):
         if grp is not None:
             count = len(grp.get("models", []))
-            stations += (f'<li class="station"><a class="station-card" href="{cat_path(c)}#{grp["id"]}">'
+            stations += (f'<li class="station"><a class="station-card" href="{group_path(grp)}">'
                          f'<figure class="tall">{picture(grp["image"], grp["orientation"], "تصور " + grp["name"] + " بهوية IGA Lines", "(min-width: 1200px) 225px, (min-width: 900px) 18vw, calc(100vw - 66px)", eager="high" if n == 0 else True)}</figure>'
                          f'<div class="body"><h3>{e(grp["name"])}</h3><p>{e(grp["tag"])}</p>'
                          + (f'<p class="sol-list">{count} موديلات</p>' if count > 2 else f'<p class="sol-list">موديلان</p>' if count == 2 else "")
@@ -929,7 +1040,7 @@ def build_static():
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    pages = [("/", "1.0")] + [(cat_path(c), "0.9") for c in ORDERED] + [(product_path(m), "0.8") for m in ALL_MODELS] + [("/contact/", "0.6"), ("/policies.html", "0.4")]
+    pages = [("/", "1.0")] + [(cat_path(c), "0.9") for c in ORDERED] + [(group_path(g), "0.85") for o, _ in MODEL_SECTIONS for g in o["products"] if g.get("models")] + [(product_path(m), "0.8") for m in ALL_MODELS] + [("/contact/", "0.6"), ("/policies.html", "0.4")]
     items = []
     for path, prio in pages:
         imgs = ""
@@ -1132,6 +1243,10 @@ def main():
     build_home()
     for c in ORDERED:
         build_category(c)
+    for owner, _models in MODEL_SECTIONS:
+        for g in owner["products"]:
+            if g.get("models"):
+                build_group(owner, g)
     for model in ALL_MODELS:
         build_product(model)
     build_contact()
