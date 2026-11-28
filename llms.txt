@@ -35,6 +35,7 @@
 - [IGA-SM01 — ماكينة سموذي مكتبية](https://robo-line.com/products/iga-sm01/): 90 - 120 كوب · تحضير سموذي آليًا.
 - [IGA-SM02 — خلاط سموذي آلي](https://robo-line.com/products/iga-sm02/): خلط آلي للأكواب الجاهزة · 50 واط.
 - [IGA-SM03 — ماكينة بيع السموذي](https://robo-line.com/products/iga-sm03/): 175 كوب · تخزين مجمد -18° م وخلط آلي.
+- [IGA-SM04 — ماكينة سموذي أوتوماتيكية S170](https://robo-line.com/products/iga-sm04/): 8 قنوات مكونات و 4 قنوات جافة · صرف أكواب آلي.
 - [IGA-CC03 — ماكينة غزل البنات الفاخرة C525](https://robo-line.com/products/iga-cc03/): غزل البنات بأشكال الورود آليًا · 250 عود.
 - [IGA-CC05 — ماكينة غزل البنات - موديل العربة C730](https://robo-line.com/products/iga-cc05/): تصميم عربة جذاب · 220 عود.
 - [IGA-CC06 — ماكينة غزل البنات T95 بواجهة جانبية](https://robo-line.com/products/iga-cc06/): غزل البنات آليًا بعدة أشكال · شاشة 21 بوصة.
