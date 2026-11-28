@@ -4,6 +4,13 @@ Arabic (RTL) website for **IGA Lines** (خطوط نمو الذكاء الآلي)
 only the web address. Hostinger deploys this repository from GitHub, and **the repository root is
 the website**. Every file at the top level except `_source/` is built output.
 
+**Since 28 Nov 2026 only vending machines are shown.** Packaging, recycling and car wash are hidden:
+their content stays in `_source/src/content/`, but `CATEGORY_ORDER` in `site.py` lists only
+`vending-machines`, so those pages and the car-wash model pages are not built, and `.htaccess`
+sends their old addresses to the vending page (302). To bring one back, move its slug from
+`HIDDEN_CATEGORIES` to `CATEGORY_ORDER`, restore the multi-category wording in `site.py` and
+`home.py`, and rebuild.
+
 | Page | Address |
 |---|---|
 | Home | `/` |

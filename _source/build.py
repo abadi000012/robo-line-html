@@ -29,7 +29,8 @@ from content import site  # noqa: E402
 from content import home as home_content  # noqa: E402
 from content import vending, packaging, recycling, car_wash, catalog, car_wash_catalog  # noqa: E402
 
-MODEL_SECTIONS = [(vending.CATEGORY, catalog.MODELS), (car_wash.CATEGORY, car_wash_catalog.MODELS)]
+MODEL_SECTIONS = [(c, models) for c, models in ((vending.CATEGORY, catalog.MODELS), (car_wash.CATEGORY, car_wash_catalog.MODELS))
+                  if c["slug"] in site.CATEGORY_ORDER]  # hidden categories build no model pages
 ALL_MODELS = [m for _, models in MODEL_SECTIONS for m in models]
 for owner, models in MODEL_SECTIONS:
     for model in models:
@@ -689,7 +690,7 @@ def build_category(c):
 {builder('qb', c, c['name'])}
 </div>
 </div></section>
-<section class="band band-steel" aria-labelledby="others"><div class="wrap">{section_head('فئات أخرى من IGA Lines', 'others')}<div class="others">{others}</div></div></section>
+{f"""<section class="band band-steel" aria-labelledby="others"><div class="wrap">{section_head('فئات أخرى من IGA Lines', 'others')}<div class="others">{others}</div></div></section>""" if others else ""}
 </main>
 """
 
@@ -740,7 +741,17 @@ def build_category(c):
 def build_home():
     h = home_content.HOME
     stations = ""
-    for n, c in enumerate(ORDERED):
+    # One category only: show its product groups as the home cards instead of a single card.
+    cards = ([(c, p) for c in ORDERED for p in c["products"]] if len(ORDERED) == 1 else [(c, None) for c in ORDERED])
+    for n, (c, grp) in enumerate(cards):
+        if grp is not None:
+            count = len(grp.get("models", []))
+            stations += (f'<li class="station"><a class="station-card" href="{cat_path(c)}#{grp["id"]}">'
+                         f'<figure class="tall">{picture(grp["image"], grp["orientation"], "تصور " + grp["name"] + " بهوية IGA Lines", "(min-width: 1200px) 225px, (min-width: 900px) 18vw, calc(100vw - 66px)", eager="high" if n == 0 else True)}</figure>'
+                         f'<div class="body"><h3>{e(grp["name"])}</h3><p>{e(grp["tag"])}</p>'
+                         + (f'<p class="sol-list">{count} موديلات</p>' if count > 2 else f'<p class="sol-list">موديلان</p>' if count == 2 else "")
+                         + f'<span class="go">اعرض الموديلات{ICONS["go"]}</span></div></a></li>')
+            continue
         p0 = c["products"][0]
         stem, src = (crop_landscape(p0["image"]) if p0["orientation"] == "portrait" else (p0["image"], None))
         links = " · ".join(e(p["short"]) for p in c["products"])
@@ -768,7 +779,7 @@ def build_home():
 </div>
 </div>
 </section>
-<section class="band band-light" aria-labelledby="categories"><div class="wrap">{section_head(h['categories_title'], 'categories', h['categories_intro'])}<ol class="stations">{stations}</ol></div></section>
+<section class="band band-light" aria-labelledby="categories"><div class="wrap">{section_head(h['categories_title'], 'categories', h['categories_intro'])}<ol class="stations{' stations--groups' if len(ORDERED) == 1 else ''}">{stations}</ol></div></section>
 <section class="band band-steel" aria-labelledby="rules"><div class="wrap">{section_head(h['rules_title'], 'rules', h['rules_intro'])}<ol class="rules">{rules}</ol></div></section>
 <section class="band band-hull" aria-labelledby="process"><div class="wrap">{section_head(h['process_title'], 'process')}<ol class="process">{process}</ol></div></section>
 <section class="band band-light" aria-labelledby="team"><div class="wrap"><div class="team"><div class="team-text">{h2(h['team_title'], 'team')}<p class="lede">{md(h['team_text'])}</p></div><div class="team-photos">{photos}</div></div></div></section>
@@ -928,9 +939,9 @@ def build_static():
     (PUB / "robots.txt").write_text("\n".join(robots), encoding="utf-8")
 
     llms = [f"# {site.NAME} ({site.NAME_AR})", "",
-            f"> {site.NAME} supplies new automated machines and lines in Saudi Arabia: self-service vending "
-            "machines, packaging machines, recycling machines and automatic car wash systems. "
-            "The site is in Arabic. Each category page explains the solutions, what to compare before "
+            f"> {site.NAME} supplies new self-service vending machines in Saudi Arabia: flowers and bouquets, "
+            "cotton candy, ice cream, protein shakes and fresh orange juice. "
+            "The site is in Arabic. The category page explains the solutions, what to compare before "
             "buying, how to judge a project's feasibility, and common questions.", "",
             f"- Phone and WhatsApp: {site.PHONE_DISPLAY}",
             f"- Email: {site.EMAIL}",
@@ -946,6 +957,19 @@ def build_static():
     (PUB / "llms.txt").write_text("\n".join(llms), encoding="utf-8")
 
     (PUB / ".htaccess").write_text(htaccess(), encoding="utf-8")
+
+
+def hidden_rules():
+    """Hidden categories and their model pages go to the vending page (302: they may come back)."""
+    hidden = [s for s in getattr(site, "HIDDEN_CATEGORIES", []) if s not in site.CATEGORY_ORDER]
+    if not hidden:
+        return ""
+    slugs = "|".join(re.escape(s) for s in hidden)
+    rules = ["# Hidden categories (site.HIDDEN_CATEGORIES)",
+             f"RewriteRule ^categories/({slugs})(\\.html|/.*)?$ /categories/vending-machines/ [R=302,L]"]
+    if "car-wash" in hidden:
+        rules.append("RewriteRule ^products/iga-cw[0-9]+/?.*$ /categories/vending-machines/ [R=302,L]")
+    return "\n".join(rules)
 
 
 def htaccess():
@@ -968,6 +992,8 @@ RewriteRule ^ https://{HOST}%{{REQUEST_URI}} [L,R=301]
 RewriteRule (^|/)(_source|\.git|\.claude|\.kilo)(/|$) - [F,L]
 RewriteRule ^(README\.md|\.gitignore)$ - [F,L]
 
+{hidden_rules()}
+
 # Addresses from the previous website
 RewriteRule ^products(\.html)?/?$ /categories/vending-machines/ [R=301,L]
 # Retired product addresses redirect only when no current product directory exists.
@@ -975,7 +1001,7 @@ RewriteCond %{{REQUEST_FILENAME}} !-d
 RewriteCond %{{REQUEST_FILENAME}} !-f
 RewriteRule ^products/ /categories/vending-machines/ [R=301,L]
 RewriteRule ^categories/(construction-equipment|agricultural-equipment)(\.html)?/?$ / [R=301,L]
-RewriteRule ^categories/(vending-machines|packaging-machines|recycling-lines)\.html$ /categories/$1/ [R=301,L]
+RewriteRule ^categories/vending-machines\.html$ /categories/vending-machines/ [R=301,L]
 
 AddType image/avif .avif
 AddType font/woff2 .woff2
@@ -1009,7 +1035,7 @@ AddCharset utf-8 .txt .xml .webmanifest
 
 def og_cards():
     cards = [("home", home_content.HOME["h1_main"], home_content.HOME["h1_tail"],
-              [vending.CATEGORY['products'][0]['image'], "iga-pack-pouch", "iga-recycle-sort", car_wash.CATEGORY["products"][2]["image"]])]
+              [p["image"] for p in vending.CATEGORY["products"][:4]])]
     for c in ORDERED:
         cards.append((c["slug"], c["h1_main"], c["h1_tail"], [p["image"] for p in c["products"][:3]]))
     for m in ALL_MODELS:

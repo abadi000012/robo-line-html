@@ -16,6 +16,10 @@ RewriteRule ^ https://robo-line.com%{REQUEST_URI} [L,R=301]
 RewriteRule (^|/)(_source|\.git|\.claude|\.kilo)(/|$) - [F,L]
 RewriteRule ^(README\.md|\.gitignore)$ - [F,L]
 
+# Hidden categories (site.HIDDEN_CATEGORIES)
+RewriteRule ^categories/(packaging\-machines|recycling\-lines|car\-wash)(\.html|/.*)?$ /categories/vending-machines/ [R=302,L]
+RewriteRule ^products/iga-cw[0-9]+/?.*$ /categories/vending-machines/ [R=302,L]
+
 # Addresses from the previous website
 RewriteRule ^products(\.html)?/?$ /categories/vending-machines/ [R=301,L]
 # Retired product addresses redirect only when no current product directory exists.
@@ -23,7 +27,7 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^products/ /categories/vending-machines/ [R=301,L]
 RewriteRule ^categories/(construction-equipment|agricultural-equipment)(\.html)?/?$ / [R=301,L]
-RewriteRule ^categories/(vending-machines|packaging-machines|recycling-lines)\.html$ /categories/$1/ [R=301,L]
+RewriteRule ^categories/vending-machines\.html$ /categories/vending-machines/ [R=301,L]
 
 AddType image/avif .avif
 AddType font/woff2 .woff2

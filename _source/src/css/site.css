@@ -424,6 +424,14 @@ html.js .is-in .h2::after, html.js .h2.is-in::after { transform: scaleX(1); }
 .showcase a:hover .showcase-img { transform: translateY(-4px); border-color: var(--volt); box-shadow: 0 22px 40px -22px rgba(31, 95, 255, .55); }
 .showcase-label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .95rem; line-height: 1.5; }
 .showcase-label::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--volt); box-shadow: 0 0 8px rgba(31, 95, 255, .6); }
+/* Home cards when only one category is shown: its product groups, full upright machine photos */
+.station-card figure.tall { aspect-ratio: 4 / 3; background: #fff; }
+@media (min-width: 900px) { .station-card figure.tall { aspect-ratio: 4 / 5; } }
+.station-card figure.tall img { object-fit: contain; padding: 10px 10px 0; }
+@media (min-width: 900px) {
+  .stations--groups { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .stations--groups .station-card h3 { font-size: 1.08rem; }
+}
 .station-card .sol-list { font-size: .84rem; line-height: 1.8; color: rgba(163, 180, 207, .75); }
 
 /* ---------- category: station bar ---------- */
